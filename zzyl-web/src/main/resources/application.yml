@@ -1,0 +1,28 @@
+#服务配置
+server:
+  port: 9995   #端口，请勿修改
+  tomcat:
+    uri-encoding: UTF-8  #服务器编码
+
+spring:
+  #项目信息
+  application:
+    name: zzyl
+  #激活配置文件
+  profiles:
+    active: mybatis, swagger, jwt, security, wechat, redis, alert
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+  #文件上传相关
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+#dify的配置
+dify:
+  url: http://192.168.xxx.xxx

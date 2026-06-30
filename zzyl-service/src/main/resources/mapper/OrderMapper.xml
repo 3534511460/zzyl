@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.OrderMapper">
+
+    <select id="pageQuery" resultType="com.zzyl.vo.OrderVo">
+        SELECT
+        o.*,
+        m.name as 'memberVo.name',
+        m.phone as 'memberVo.phone',
+        e.name as 'elderVo.name',
+        p.name as 'nursingProjectVo.name',
+        p.image as 'nursingProjectVo.image',
+        b.bed_number as 'bedVo.bedNumber',
+        o.status as 'refundRecordVo.refundStatus'
+        FROM `order` o
+        left join member m on o.member_id = m.id
+        left join elder e on o.elder_id = e.id
+        left join nursing_project p on o.project_id = p.id
+        left join bed b on b.id = e.bed_id
+        <where>
+            <if test="dto.status != null">
+                AND o.status = #{dto.status}
+            </if>
+            <if test="dto.orderNo != null">
+                AND o.order_no = #{dto.orderNo}
+            </if>
+            <if test="dto.elderlyName != null">
+                AND e.name like concat('%',#{dto.elderlyName},'%')
+            </if>
+            <if test="dto.creator != null">
+                AND m.name like concat('%',#{dto.creator},'%')
+            </if>
+            <if test="dto.memberId != null">
+                AND o.member_id = #{dto.memberId}
+            </if>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND o.create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        ORDER BY o.create_time desc
+    </select>
+
+    <resultMap id="BaseResultMap" type="com.zzyl.vo.OrderVo">
+        <id column="id" property="id"/>
+        <result column="trading_order_no" property="tradingOrderNo"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="amount" property="amount"/>
+        <result column="refund" property="refund"/>
+        <result column="is_refund" property="isRefund"/>
+        <result column="member_id" property="memberId"/>
+        <result column="project_id" property="projectId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="estimated_arrival_time" property="estimatedArrivalTime"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="creator" property="creator"/>
+        <result column="updater" property="updater"/>
+        <result column="remark" property="remark"/>
+        <collection property="elderVo" ofType="com.zzyl.vo.ElderVo">
+            <id column="id" property="id"/>
+            <result column="ename" property="name"/>
+            <result column="image" property="image"/>
+            <result column="id_card_no" property="idCardNo"/>
+            <result column="status" property="status"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+        </collection>
+        <collection property="nursingProjectVo" ofType="com.zzyl.vo.NursingProjectVo">
+            <id column="id" property="id"/>
+            <result column="pname" property="name"/>
+            <result column="unit" property="unit"/>
+            <result column="price" property="price"/>
+            <result column="pimage" property="image"/>
+            <result column="nursing_requirement" property="nursingRequirement"/>
+            <result column="status" property="status"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+            <result column="creator" property="creator"/>
+        </collection>
+        <collection property="bedVo" ofType="com.zzyl.vo.BedVo">
+            <id column="id" property="id"/>
+            <result column="bed_number" property="bedNumber"/>
+            <result column="bed_status" property="bedStatus"/>
+            <result column="room_id" property="roomId"/>
+            <result property="sort" column="sort"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+        </collection>
+        <collection property="memberVo" ofType="com.zzyl.vo.MemberVo">
+            <id column="id" property="id"/>
+            <result column="auth_id" property="authId"/>
+            <result column="id_card_no" property="idCardNo"/>
+            <result column="id_card_no_verify" property="idCardNoVerify"/>
+            <result column="phone" property="phone"/>
+            <result column="mname" property="name"/>
+            <result column="avatar" property="avatar"/>
+            <result column="open_id" property="openId"/>
+            <result column="sex" property="sex"/>
+            <result column="birthday" property="birthday"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+        </collection>
+
+        <collection property="tradingVo" ofType="com.zzyl.vo.TradingVo">
+            <id column="id" property="id"/>
+            <result column="product_order_no" property="productOrderNo"/>
+            <result column="trading_order_no" property="tradingOrderNo"/>
+            <result column="trading_channel" property="tradingChannel"/>
+            <result column="trading_state" property="tradingState"/>
+            <result column="payee_name" property="payeeName"/>
+            <result column="payee_id" property="payeeId"/>
+            <result column="payer_name" property="payerName"/>
+            <result column="payer_id" property="payerId"/>
+            <result column="trading_amount" property="tradingAmount"/>
+            <result column="refund" property="refund"/>
+            <result column="is_refund" property="isRefund"/>
+            <result column="result_code" property="resultCode"/>
+            <result column="result_msg" property="resultMsg"/>
+            <result column="result_json" property="resultJson"/>
+            <result column="place_order_code" property="placeOrderCode"/>
+            <result column="place_order_msg" property="placeOrderMsg"/>
+            <result column="place_order_json" property="placeOrderJson"/>
+            <result column="enterprise_id" property="enterpriseId"/>
+            <result column="open_id" property="openId"/>
+            <result column="tcreate_time" property="createTime"/>
+            <result column="tupdate_time" property="updateTime"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+        </collection>
+
+        <collection property="refundRecordVo" ofType="com.zzyl.vo.RefundRecordVo">
+            <id column="id" property="id"/>
+            <result column="trading_order_no" property="tradingOrderNo"/>
+            <result column="product_order_no" property="productOrderNo"/>
+            <result column="refund_no" property="refundNo"/>
+            <result column="enterprise_id" property="enterpriseId"/>
+            <result column="trading_channel" property="tradingChannel"/>
+            <result column="refund_status" property="refundStatus"/>
+            <result column="refund_code" property="refundCode"/>
+            <result column="refund_msg" property="refundMsg"/>
+            <result column="rrmemo" property="memo"/>
+            <result column="refund_amount" property="refundAmount"/>
+            <result column="rrcreate_time" property="createTime"/>
+            <result column="rrupdate_time" property="updateTime"/>
+            <result column="rrcreate_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+            <result column="member_creator" property="creator"/>
+        </collection>
+
+        <collection property="nursingTaskVo" ofType="com.zzyl.vo.NursingTaskVo">
+            <id column="id" property="id"/>
+            <result column="nursing_id" property="nursingId"/>
+            <result column="project_id" property="projectId"/>
+            <result column="elder_id" property="elderId"/>
+            <result column="bed_number" property="bedNumber"/>
+            <result column="task_type" property="taskType"/>
+            <result column="estimated_server_time" property="estimatedServerTime"/>
+            <result column="amark" property="mark"/>
+            <result column="cancel_reason" property="cancelReason"/>
+            <result column="status" property="status"/>
+            <result column="rel_no" property="relNo"/>
+            <result column="task_image" property="taskImage"/>
+            <result column="acreate_time" property="createTime"/>
+            <result column="aupdate_time" property="updateTime"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+            <result column="remark" property="remark"/>
+            <result column="acreator" property="creator"/>
+        </collection>
+    </resultMap>
+
+    <select id="getOrderById" resultMap="BaseResultMap">
+        SELECT o.*,
+               m.name           mname,
+               m.phone,
+               e.name           ename,
+               p.name           pname,
+               p.image          pimage,
+               p.unit           unit,
+               bed.*,
+               t.id,
+               t.product_order_no,
+               t.trading_order_no,
+               t.trading_channel,
+               t.trading_type,
+               t.trading_state,
+               t.payee_name,
+               t.payee_id,
+               t.payer_name,
+               t.payer_id,
+               t.trading_amount,
+               t.refund,
+               t.is_refund,
+               t.result_code,
+               t.result_msg,
+               t.result_json,
+               t.place_order_code,
+               t.place_order_msg,
+               t.enterprise_id,
+               t.memo,
+               t.open_id,
+               t.enable_flag,
+               t.create_by,
+               t.update_by,
+               t.remark,
+               t.place_order_json,
+               t.qr_code,
+               t.create_time    tcreate_time,
+               t.update_time    tupdate_time,
+               rr.memo          rrmemo,
+               rr.refund_status refund_status,
+               rr.create_by     rrcreate_by,
+               rr.refund_code,
+               rr.refund_no,
+               rr.refund_amount,
+               rr.refund_msg,
+               rr.refund_code,
+               rr.refund_msg,
+               rr.create_time   rrcreate_time,
+               rr.update_time   rrupdate_time,
+               adminu.real_name admin_creator,
+               mtk.name         member_creator,
+               s.real_name      creator,
+               u.real_name      updater,
+               n.id,
+               n.nursing_id,
+               n.project_id,
+               n.elder_id,
+               n.task_type,
+               n.estimated_server_time,
+               n.mark           amark,
+               n.cancel_reason,
+               n.status,
+               n.rel_no,
+               n.task_image,
+               n.create_time    acreate_time,
+               n.update_time    aupdate_time,
+               n.create_by,
+               n.update_by,
+               n.remark,
+               admint.real_name acreator
+        FROM `order` o
+                 LEFT JOIN sys_user s ON o.create_by = s.id
+                 LEFT JOIN sys_user u ON o.update_by = u.id
+                 left join member m on o.member_id = m.id
+                 left join elder e on o.elder_id = e.id
+                 left join nursing_project p on o.project_id = p.id
+                 left join bed bed on bed.id = e.bed_id
+                 left join trading t on t.trading_order_no = o.trading_order_no
+                 left join refund_record rr on rr.trading_order_no = o.trading_order_no
+                 LEFT JOIN sys_user adminu ON rr.create_by = adminu.id
+                 left join member mtk on mtk.id = rr.create_by
+                 left join bill bill on o.trading_order_no = bill.trading_order_no
+                 left join nursing_task n on n.rel_no = bill.bill_no
+                 LEFT JOIN sys_user admint ON n.update_by = admint.id
+        where o.id = #{id}
+    </select>
+
+    <select id="simplePageQuery" resultType="com.zzyl.vo.OrderVo">
+        select o.*,
+        e.name as 'elderVo.name',
+        np.name as 'nursingProjectVo.name' ,
+        np.image as 'nursingProjectVo.image'
+        from `order` o
+        left join nursing_project np on o.project_id = np.id
+        left join elder e on o.elder_id = e.id
+        <where>
+            <if test="dto.status != null">
+                AND o.status = #{dto.status}
+            </if>
+        </where>
+    </select>
+
+    <select id="getSimpleOrderById" resultType="com.zzyl.vo.OrderVo">
+        select o.*,
+               e.name   as 'elderVo.name',
+               np.name  as 'nursingProjectVo.name',
+               np.image as 'nursingProjectVo.image',
+               np.unit  as 'nursingProjectVo.unit'
+        from `order` o
+                 left join nursing_project np on o.project_id = np.id
+                 left join elder e on o.elder_id = e.id
+        where o.id = #{orderId}
+    </select>
+</mapper>

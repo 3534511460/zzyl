@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.RoomMapper">
+
+    <resultMap id="roomVoResultMap" type="com.zzyl.vo.RoomVo" autoMapping="true">
+        <id property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="typeName" column="type_name"/>
+        <result property="sort" column="sort"/>
+        <result property="floorId" column="floor_id"/>
+        <result property="floorName" column="floorName"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <collection property="bedVoList" ofType="com.zzyl.vo.BedVo">
+            <id column="bid" property="id"/>
+            <result column="bed_number" property="bedNumber"/>
+            <result column="bed_status" property="bedStatus"/>
+            <result column="room_id" property="roomId"/>
+            <result column="lname" property="lname"/>
+            <result column="ename" property="name"/>
+            <result column="eid" property="elderId"/>
+        </collection>
+    </resultMap>
+
+
+    <select id="getRoomVosByFloorId" resultMap="roomVoResultMap">
+        select r.*,
+               f.name floorName,
+               b.id   bid,
+               b.bed_number,
+               b.sort,
+               b.bed_status,
+               b.room_id,
+               b.create_by,
+               b.update_by,
+               b.remark,
+               b.create_time,
+               b.update_time,
+               e.name ename,
+               e.id   eid
+        from room r
+                 left join floor f on f.id = r.floor_id
+                 left join bed b on b.room_id = r.id
+                 left join elder e on b.id = e.bed_id
+        where r.floor_id = #{floorId}
+        order by r.sort, b.sort, r.create_time desc
+    </select>
+
+
+    <resultMap id="RoomsWithDeviceResult" type="com.zzyl.vo.RoomVo" autoMapping="true">
+        <!--房间的信息-->
+        <id column="id" property="id"/>
+        <result property="code" column="code"/>
+        <result property="sort" column="sort"/>
+        <result property="typeName" column="type_name"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!--房间对应的床位集合-->
+        <collection property="bedVoList" ofType="com.zzyl.vo.BedVo">
+            <id column="bid" property="id"/>
+            <result column="bed_number" property="bedNumber"/>
+            <result column="bed_status" property="bedStatus"/>
+            <result column="room_id" property="roomId"/>
+            <result column="ename" property="name"/>
+            <result column="eid" property="elderId"/>
+            <!--床位对应的设备集合-->
+            <collection property="deviceVos" ofType="com.zzyl.vo.DeviceVo">
+                <id column="b_did" property="id"/>
+                <result column="b_iot_id" property="iotId"/>
+                <result column="b_device_name" property="deviceName"/>
+                <result column="b_product_key" property="productKey"/>
+                <result column="b_product_name" property="productName"/>
+            </collection>
+        </collection>
+
+        <!--房间对应的设备集合-->
+        <collection property="deviceVos" ofType="com.zzyl.vo.DeviceVo">
+            <id column="r_did" jdbcType="BIGINT" property="id"/>
+            <result column="iot_id" jdbcType="VARCHAR" property="iotId"/>
+            <result column="device_name" jdbcType="VARCHAR" property="deviceName"/>
+            <result column="product_key" jdbcType="VARCHAR" property="productKey"/>
+            <result column="product_name" jdbcType="BIT" property="productName"/>
+        </collection>
+    </resultMap>
+
+    <select id="getRoomVosWithDeviceByFloorId" resultMap="RoomsWithDeviceResult">
+        select r.*,
+               b.id            bid,
+               b.bed_number,
+               b.sort,
+               b.bed_status,
+               b.room_id,
+               b.create_by,
+               b.update_by,
+               b.remark,
+               b.create_time,
+               b.update_time,
+
+               e.name          ename,
+               e.id            eid,
+
+               d.id            r_did,
+               d.iot_id,
+               d.product_key,
+               d.device_name,
+               d.product_name,
+
+               dd.id           b_did,
+               dd.iot_id       b_iot_id,
+               dd.product_key  b_product_key,
+               dd.device_name  b_device_name,
+               dd.product_name b_product_name
+        from room r
+                 left join bed b on r.id = b.room_id
+                 left join elder e on b.id = e.bed_id
+                 left join device d
+                           on d.binding_location = r.id and d.physical_location_type = 1
+                 left join device dd
+                           on dd.binding_location = b.id and dd.physical_location_type = 2
+        where r.floor_id = #{floorId}
+          and (d.id is not null or dd.id is not null)
+    </select>
+
+
+    <resultMap id="roomVoWithNurResultMap" type="com.zzyl.vo.RoomVo" autoMapping="true">
+        <id property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="typeName" column="type_name"/>
+        <result property="sort" column="sort"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <collection property="bedVoList" ofType="com.zzyl.vo.BedVo">
+            <id column="bid" property="id"/>
+            <result column="bed_number" property="bedNumber"/>
+            <result column="bed_status" property="bedStatus"/>
+            <result column="room_id" property="roomId"/>
+            <result column="ename" property="name"/>
+            <result column="eid" property="elderId"/>
+            <collection property="userVos" ofType="com.zzyl.vo.UserVo" column="eid"
+                        select="com.zzyl.mapper.NursingElderMapper.selectUserByElderId">
+                <result column="real_name" property="realName"/>
+                <result column="uid" property="id"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="getRoomsWithNurByFloorId" resultMap="roomVoWithNurResultMap">
+        select r.*,
+               b.id   bid,
+               b.bed_number,
+               b.sort,
+               b.bed_status,
+               b.room_id,
+               b.create_by,
+               b.update_by,
+               b.remark,
+               b.create_time,
+               b.update_time,
+               e.name ename,
+               e.id   eid
+        from room r
+                 left join bed b on b.room_id = r.id
+                 left join elder e on e.bed_id = b.id
+        where r.floor_id = #{floorId}
+          and e.id is not null
+        order by r.sort, r.create_time desc
+    </select>
+</mapper>

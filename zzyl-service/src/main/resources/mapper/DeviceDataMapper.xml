@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.DeviceDataMapper">
+
+    <select id="queryDeviceDataListByDay" resultType="com.zzyl.vo.DeviceDataGraphVo">
+        SELECT t1.time                 AS dateTime,
+               IFNULL(t2.dataValue, 0) AS dataValue
+        FROM (SELECT DATE_FORMAT(date_add(CURDATE(), INTERVAL help_topic_id HOUR), '%H:00') AS time
+              FROM mysql.help_topic
+              WHERE help_topic_id &lt; 24) t1
+                 LEFT JOIN (
+            SELECT DATE_FORMAT(alarm_time, '%H:00') dateTime,
+                   ceil(avg(data_value))            dataValue
+            FROM device_data
+            WHERE alarm_time >= #{startDate}
+              AND alarm_time &lt;= #{endDate}
+              AND function_id = #{functionId}
+              AND iot_id = #{iotId}
+            GROUP BY DATE_FORMAT(alarm_time, '%H:00')) t2 ON t1.time = t2.dateTime
+    </select>
+
+    <select id="queryDeviceDataListByWeek" resultType="com.zzyl.vo.DeviceDataGraphVo">
+
+        SELECT t1.time                 dateTime,
+               IFNULL(t2.dataValue, 0) dataValue
+        FROM (
+                 SELECT DATE_FORMAT(date_add(#{startDate}, INTERVAL help_topic_id DAY), '%m.%d') AS time
+                 FROM mysql.help_topic
+                 WHERE help_topic_id &lt; 7
+             ) t1
+                 LEFT JOIN (
+            SELECT DATE_FORMAT(alarm_time, '%m.%d') time,
+                   ceil(avg(data_value))         dataValue
+            FROM device_data
+            WHERE alarm_time >= #{startDate}
+              AND alarm_time &lt;= #{endDate}
+              AND function_id = #{functionId}
+              AND iot_id = #{iotId}
+            GROUP BY DATE_FORMAT(alarm_time, '%m.%d')
+        ) t2 ON t1.time = t2.time
+    </select>
+</mapper>

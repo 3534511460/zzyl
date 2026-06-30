@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.CheckInMapper">
+
+    <select id="pageQuery" resultType="com.zzyl.vo.CheckInPageQueryVo">
+        select
+        c.id as id,
+        e.name as elder_name,
+        e.id_card_no as elder_id_card_no,
+        e.bed_number as bed_number,
+        cc.nursing_level_name as nursing_level_name,
+        cc.check_in_start_time as check_in_start_time,
+        cc.check_in_end_time as check_in_end_time,
+        c.applicat as applicat,
+        c.create_time as create_time
+        from check_in c
+        left join elder e on c.elder_id = e.id
+        left join check_in_config as cc on cc.check_in_code = c.check_in_code
+        <where>
+            1=1
+            <if test="dto.elderName != null and dto.elderName != ''">
+                and e.name like concat('%',#{dto.elderName},'%')
+            </if>
+            <if test="dto.idCardNo != null and dto.idCardNo != ''">
+                and e.id_card_no like concat('%',#{dto.id_card_no},'%')
+            </if>
+            <if test="dto.status != null ">
+                and c.status = #{dto.status}
+            </if>
+        </where>
+        order by c.create_time desc
+    </select>
+</mapper>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.ResourceMapper">
+
+
+    <select id="getMyMenus" resultType="com.zzyl.vo.MenuVo">
+        SELECT sr.resource_no        resourceNo,
+               sr.parent_resource_no parentResourceNo,
+               sr.resource_name      name,
+               sr.request_path       path
+        FROM sys_resource sr,
+             sys_role_resource srr,
+             sys_user_role sur
+        WHERE sr.resource_no = srr.resource_no
+          AND srr.role_id = sur.role_id
+          AND sr.data_state = '0'
+          AND sr.resource_type = 'm'
+          AND sur.user_id = #{userId}
+        order by sr.sort_no
+    </select>
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zzyl.mapper.ReservationMapper">
+
+    <select id="pageQuery" resultType="com.zzyl.vo.ReservationVo">
+        select r.id, r.name, r.mobile, r.time, r.visitor, r.type, r.status, r.create_by, r.remark, r.create_time, s.name
+        as creator from reservation r
+        LEFT JOIN member s ON r.create_by = s.id
+        <where>
+            <if test="dto.name != null and dto.name != ''">
+                and r.name like concat('%',#{dto.name},'%')
+            </if>
+            <if test="dto.phone != null and dto.phone != ''">
+                and r.mobile = #{dto.phone}
+            </if>
+            <if test="dto.status != null">
+                and r.status = #{dto.status}
+            </if>
+            <if test="dto.type != null">
+                and r.type = #{dto.type}
+            </if>
+            <if test="dto.userId != null">
+                AND r.create_by = #{dto.userId}
+            </if>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND r.time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+</mapper>

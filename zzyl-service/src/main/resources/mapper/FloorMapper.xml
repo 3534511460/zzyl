@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.FloorMapper">
+
+    <select id="getAllFloorsWithNur" resultType="com.zzyl.vo.FloorVo">
+        select f.*
+        from floor f
+                 left join room r on r.floor_id = f.id
+                 left join bed b on b.room_id = r.id
+                 left join elder e on e.bed_id = b.id
+        where b.bed_status = 1
+        group by f.id
+        order by code, create_time desc
+    </select>
+
+    <resultMap id="floorResultMapWithRoomAndBed" type="com.zzyl.vo.FloorVo">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <collection property="roomVoList" ofType="com.zzyl.vo.RoomVo">
+            <id property="id" column="rid"/>
+            <result property="code" column="code"/>
+            <result property="sort" column="sort"/>
+            <result property="sort" column="sort"/>
+            <result property="floorId" column="floor_id"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+            <result column="remark" property="remark"/>
+            <result column="create_time" property="createTime"/>
+            <result column="update_time" property="updateTime"/>
+            <result column="price" property="price"/>
+            <collection property="bedVoList" ofType="com.zzyl.vo.BedVo">
+                <id column="bid" property="id"/>
+                <result column="bed_number" property="bedNumber"/>
+                <result column="bed_status" property="bedStatus"/>
+                <result column="room_id" property="roomId"/>
+                <result column="lname" property="lname"/>
+                <result column="ename" property="name"/>
+                <result column="eid" property="elderId"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+
+    <select id="getAllWithRoomAndBed" resultMap="floorResultMapWithRoomAndBed">
+        select f.name,
+               f.id,
+               r.id as rid,
+               r.code,
+               r.sort,
+               r.type_name,
+               r.floor_id,
+               b.id as bid,
+               b.bed_number,
+               b.sort,
+               b.bed_status,
+               b.room_id,
+               b.create_by,
+               b.update_by,
+               b.remark,
+               b.create_time,
+               b.update_time
+        from floor f
+                 left join room r on r.floor_id = f.id
+                 left join bed b on b.room_id = r.id
+        order by f.name, r.code, b.bed_number
+    </select>
+
+    <select id="getRoomAndBedByBedStatus" resultType="com.zzyl.vo.FloorVo">
+        select f.name,
+               f.id,
+               r.id as rid,
+               r.code,
+               r.sort,
+               r.type_name,
+               r.floor_id,
+               b.id as bid,
+               b.bed_number,
+               b.sort,
+               b.bed_status,
+               b.room_id,
+               b.create_by,
+               b.update_by,
+               b.remark,
+               rt.price,
+               b.create_time,
+               b.update_time
+        from floor f
+                 left join room r on r.floor_id = f.id
+                 left join bed b on b.room_id = r.id
+                 left join room_type rt on rt.name = r.type_name
+        where b.bed_status = #{status}
+        order by f.id, r.id, b.id
+    </select>
+</mapper>

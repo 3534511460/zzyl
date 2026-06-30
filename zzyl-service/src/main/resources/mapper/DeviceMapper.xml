@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.DeviceMapper">
+
+    <select id="pageQuery" resultType="com.zzyl.vo.DeviceVo">
+        select d.*, u.real_name as creator
+        from device d
+        left join sys_user u on d.create_by = u.id
+        <where>
+            <if test="dto.deviceName != null and dto.deviceName != ''">
+                and d.device_name like concat('%', #{dto.deviceName}, '%')
+            </if>
+            <if test="dto.productKey != null and dto.productKey != ''">
+                and d.product_key like concat('%', #{dto.productKey}, '%')
+            </if>
+            <if test="dto.locationType != null">
+                and d.location_type = #{dto.locationType}
+            </if>
+        </where>
+        order by d.create_time desc
+    </select>
+
+    <select id="getDetailByIotId" resultType="com.zzyl.vo.DeviceVo">
+        select d.*, u.real_name as creator
+        from device d
+                 left join sys_user u on d.create_by = u.id
+        where d.iot_id = #{iotId}
+    </select>
+</mapper>

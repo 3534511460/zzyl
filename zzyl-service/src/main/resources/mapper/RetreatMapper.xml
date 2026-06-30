@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zzyl.mapper.RetreatMapper">
+
+    <select id="pageQuery" resultType="com.zzyl.vo.RetreatPageQueryVo">
+        select id,
+        name elder_name,
+        id_card_no elder_id_card_no,
+        check_out_time,
+        applicat,
+        create_time
+        from retreat
+        <where>
+            <if test="dto.elderName != null and dto.elderName != ''">
+                and name like #{dto.elderName}
+            </if>
+            <if test="dto.elderIdCardNo != null and dto.elderIdCardNo != ''">
+                AND id_card_no = #{dto.elderIdCardNo}
+            </if>
+            <if test="dto.retreatStartTime != null and dto.retreatEndTime != null">
+                and check_out_time between #{dto.retreatStartTime} and #{dto.retreatEndTime}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+</mapper>

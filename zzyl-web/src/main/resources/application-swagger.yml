@@ -1,0 +1,12 @@
+spring:
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+zzyl:
+  framework:
+    swagger:
+      title: 智慧养老服务
+      description: 智慧养老
+      contact-name: 黑马研究院
+      contact-url: www.itheima.com
+      contact-email: itheima@itcast.cn

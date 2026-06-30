@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.DeptMapper">
+
+    <select id="getDeptList" resultType="com.zzyl.entity.Dept">
+        select d.id,
+        d.parent_dept_no,
+        d.dept_no,
+        d.dept_name,
+        d.sort_no,
+        d.data_state,
+        d.create_time,
+        d.update_time,
+        d.create_by,
+        d.update_by,
+        d.remark,
+        d.leader_id,
+        u.real_name
+        leader_name,
+        count(sd.parent_dept_no) childCount
+        from sys_dept d
+        left join sys_dept sd on sd.parent_dept_no = d.dept_no
+        left join sys_user u on u.id =d.leader_id
+        <where>
+            <if test="deptName!=null and deptName!=''">
+                and d.dept_name like concat('%',#{deptName},'%')
+            </if>
+            <if test="deptNo!=null and deptNo!='' ">
+                and d.dept_no=#{deptNo}
+            </if>
+            <if test="parentDeptNo!=null and parentDeptNo!=''">
+                and d.parent_dept_no like concat(#{parentDeptNo},'%')
+            </if>
+            <if test="leaderId!=null and leaderId!=''">
+                and d.leader_id=#{leaderId}
+            </if>
+            <if test="dataState!=null and dataState!=''">
+                and d.data_state=#{dataState}
+            </if>
+        </where>
+        group by d.id
+        order by d.sort_no, d.create_time desc
+    </select>
+</mapper>

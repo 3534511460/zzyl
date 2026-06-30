@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.NursingPlanMapper">
+
+    <select id="pageQuery" resultType="com.zzyl.vo.NursingPlanVo">
+        select t1.*, t2.real_name AS creator
+        from nursing_plan t1
+        left join sys_user t2 on t1.create_by = t2.id
+        <where>
+            <if test="dto.name != null and dto.name != ''">
+                and t1.plan_name like concat('%',#{dto.name},'%')
+            </if>
+            <if test="dto.status != null">
+                and t1.status = #{dto.status}
+            </if>
+        </where>
+        order by t1.create_time DESC
+    </select>
+
+
+    <!--一对多映射-->
+    <resultMap id="nursingPlanResultMap" type="com.zzyl.vo.NursingPlanVo" autoMapping="true">
+        <!--NursingPlanVo的属性-->
+        <id property="id" column="id"/>
+        <collection property="projectPlans" ofType="com.zzyl.vo.NursingProjectPlanVo" autoMapping="true">
+            <!--NursingProjectPlanVo的属性-->
+            <id property="id" column="projectPlanId"/>
+        </collection>
+    </resultMap>
+
+    <select id="getNursingPlanById" resultMap="nursingPlanResultMap">
+        select t1.*,
+               t2.name              AS projectName,
+               t3.id                AS projectPlanId,
+               t3.project_id        AS projectId,
+               t3.plan_id           AS planId,
+               t3.execute_time      AS executeTime,
+               t3.execute_cycle     AS executeCycle,
+               t3.execute_frequency AS executeFrequency
+        from nursing_plan t1
+                 left join nursing_project_plan t3 on t1.id = t3.plan_id
+                 left join nursing_project t2 on t2.id = t3.project_id
+        where t1.id = #{id}
+    </select>
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zzyl.mapper.VisitMapper">
+
+    <select id="pageQuery" resultType="com.zzyl.vo.VisitVo">
+        select v.name, v.mobile, v.time, v.visitor, v.type, v.status, v.create_by, v.remark, v.create_time,
+        s.real_name as creator
+        from visit v
+        left join sys_user s on v.create_by = s.id
+        <where>
+            <if test="dto.name != null and dto.name != ''">
+                and v.name like concat('%',#{dto.name},'%')
+            </if>
+            <if test="dto.phone != null and dto.phone != ''">
+                and v.mobile = #{dto.phone}
+            </if>
+            <if test="dto.status != null">
+                and v.status = #{dto.status, jdbcType=INTEGER}
+            </if>
+            <if test="dto.type != null">
+                and v.type = #{dto.type, jdbcType=INTEGER}
+            </if>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND v.time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+</mapper>

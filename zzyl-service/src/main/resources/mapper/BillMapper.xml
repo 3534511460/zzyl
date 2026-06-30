@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.BillMapper">
+
+    <resultMap id="BaseResultMap" type="com.zzyl.vo.BillVo">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="bill_no" jdbcType="VARCHAR" property="billNo"/>
+        <result column="bill_type" jdbcType="TINYINT" property="billType"/>
+        <result column="bill_month" jdbcType="VARCHAR" property="billMonth"/>
+        <result column="elder_id" jdbcType="BIGINT" property="elderId"/>
+        <result column="bill_amount" jdbcType="DECIMAL" property="billAmount"/>
+        <result column="payable_amount" jdbcType="DECIMAL" property="payableAmount"/>
+        <result column="prepaid_amount" jdbcType="DECIMAL" property="prepaidAmount"/>
+        <result column="deposit_amount" jdbcType="DECIMAL" property="depositAmount"/>
+        <result column="current_cost" jdbcType="DECIMAL" property="currentCost"/>
+        <result column="payment_deadline" jdbcType="TIMESTAMP" property="paymentDeadline"/>
+        <result column="transaction_status" jdbcType="INTEGER" property="transactionStatus"/>
+        <result column="bill_start_time" jdbcType="TIMESTAMP" property="billStartTime"/>
+        <result column="bill_end_time" jdbcType="TIMESTAMP" property="billEndTime"/>
+        <result column="total_days" jdbcType="INTEGER" property="totalDays"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+        <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+        <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+        <result column="bcreator" property="creator"/>
+        <result column="bupdater" property="updater"/>
+        <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="trading_order_no" jdbcType="BIGINT" property="tradingOrderNo"/>
+        <result column="lname" property="lname"/>
+        <result column="type_name" property="typeName"/>
+        <result column="total" property="total"/>
+        <collection property="elderVo" ofType="com.zzyl.vo.ElderVo">
+            <id column="id" jdbcType="BIGINT" property="id"/>
+            <result column="ename" jdbcType="VARCHAR" property="name"/>
+            <result column="id_card_no" jdbcType="VARCHAR" property="idCardNo"/>
+        </collection>
+        <collection property="bedVo" ofType="com.zzyl.vo.BedVo">
+            <id column="id" property="id"/>
+            <result column="bed_number" property="bedNumber"/>
+        </collection>
+        <collection property="checkInConfigVo" ofType="com.zzyl.vo.CheckInConfigVo">
+            <id column="id" jdbcType="BIGINT" property="id"/>
+            <result column="elder_id" jdbcType="BIGINT" property="elderId"/>
+            <result column="check_in_start_time" jdbcType="TIMESTAMP" property="checkInStartTime"/>
+            <result column="check_in_end_time" jdbcType="TIMESTAMP" property="checkInEndTime"/>
+            <result column="nursing_level_id" jdbcType="BIGINT" property="nursingLevelId"/>
+            <result column="bed_no" jdbcType="VARCHAR" property="bedNumber"/>
+            <result column="cost_start_time" jdbcType="TIMESTAMP" property="costStartTime"/>
+            <result column="cost_end_time" jdbcType="TIMESTAMP" property="costEndTime"/>
+            <result column="deposit_amount" jdbcType="DECIMAL" property="depositAmount"/>
+            <result column="nursing_cost" jdbcType="DECIMAL" property="nursingCost"/>
+            <result column="bed_cost" jdbcType="DECIMAL" property="bedCost"/>
+            <result column="other_cost" jdbcType="DECIMAL" property="otherCost"/>
+            <result column="medical_insurance_payment" jdbcType="DECIMAL" property="medicalInsurancePayment"/>
+            <result column="government_subsidy" jdbcType="DECIMAL" property="governmentSubsidy"/>
+        </collection>
+        <collection property="tradingVo" ofType="com.zzyl.vo.TradingVo">
+            <!---<id property="id" column="pid"/> 这里的pid和sql里的对应 用于正确映射 -->
+            <id column="tid" jdbcType="BIGINT" property="id"/>
+            <result column="product_order_no" jdbcType="BIGINT" property="productOrderNo"/>
+            <result column="trading_order_no" jdbcType="BIGINT" property="tradingOrderNo"/>
+            <result column="trading_channel" jdbcType="VARCHAR" property="tradingChannel"/>
+            <result column="trading_state" jdbcType="INTEGER" property="tradingState"/>
+            <result column="payee_name" jdbcType="VARCHAR" property="payeeName"/>
+            <result column="payee_id" jdbcType="BIGINT" property="payeeId"/>
+            <result column="payer_name" jdbcType="VARCHAR" property="payerName"/>
+            <result column="payer_id" jdbcType="BIGINT" property="payerId"/>
+            <result column="trading_amount" jdbcType="DECIMAL" property="tradingAmount"/>
+            <result column="refund" jdbcType="DECIMAL" property="refund"/>
+            <result column="is_refund" jdbcType="VARCHAR" property="isRefund"/>
+            <result column="result_code" jdbcType="VARCHAR" property="resultCode"/>
+            <result column="result_msg" jdbcType="VARCHAR" property="resultMsg"/>
+            <result column="result_json" jdbcType="VARCHAR" property="resultJson"/>
+            <result column="place_order_code" jdbcType="VARCHAR" property="placeOrderCode"/>
+            <result column="place_order_msg" jdbcType="VARCHAR" property="placeOrderMsg"/>
+            <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
+            <result column="memo" jdbcType="VARCHAR" property="memo"/>
+            <result column="open_id" jdbcType="VARCHAR" property="openId"/>
+            <result column="phone" property="phone"/>
+            <result column="tcreate_time" jdbcType="TIMESTAMP" property="createTime"/>
+            <result column="tupdate_time" jdbcType="TIMESTAMP" property="updateTime"/>
+            <result column="tcreate_by" jdbcType="BIGINT" property="createBy"/>
+            <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+            <result column="tremark" jdbcType="VARCHAR" property="remark"/>
+            <result column="tcreator" property="creator"/>
+        </collection>
+    </resultMap>
+
+    <select id="pageQuery" resultMap="BaseResultMap">
+        SELECT b.*,
+        e.name ename,
+        e.id_card_no
+        FROM
+        bill b
+        left join elder e on b.elder_id = e.id
+        <where>
+            <if test="dto.billNo != null ">
+                AND b.bill_no = #{dto.billNo}
+            </if>
+            <if test="dto.elderName != null ">
+                AND e.name = #{dto.elderName}
+            </if>
+            <if test="dto.elderIdCard != null ">
+                AND e.id_card_no = #{dto.elderIdCard}
+            </if>
+            <if test="dto.startTime != null ">
+                and b.bill_start_time &gt;= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null ">
+                and b.bill_end_time &lt;= #{dto.endTime}
+            </if>
+            <if test="dto.transactionStatus != null and dto.transactionStatus == -1">
+                and b.transaction_status = 0 and sysdate() > b.payment_deadline
+            </if>
+            <if test="dto.transactionStatus != null and dto.transactionStatus != -1">
+                AND b.transaction_status = #{dto.transactionStatus}
+            </if>
+
+            <if test="dto.elderIds != null ">
+                and b.elder_id in
+                <foreach close=")" collection="dto.elderIds" item="elderId" open="(" separator=",">
+                    #{elderId}
+                </foreach>
+                AND b.bill_type = 0
+            </if>
+        </where>
+        ORDER BY b.create_time DESC
+    </select>
+
+    <select id="pageQueryArrearsBill" resultMap="BaseResultMap">
+        SELECT b.elder_id, b.payment_deadline,
+        e.name as ename, e.id_card_no , bed.* ,
+        SUM(b.payable_amount) AS total
+        FROM
+        bill b
+        left join elder e on b.elder_id = e.id
+        left join bed on bed.id = e.bed_id
+        <where>
+            <if test="dto.bedNo != null ">
+                AND bed.bed_number = #{dto.bedNo}
+            </if>
+            <if test="dto.elderName != null ">
+                AND e.name = #{dto.elderName}
+            </if>
+            and transaction_status = 0
+            and sysdate() > b.payment_deadline
+        </where>
+        group by elder_id
+        ORDER BY b.create_time DESC
+    </select>
+</mapper>

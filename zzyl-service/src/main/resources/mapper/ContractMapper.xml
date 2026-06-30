@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.mapper.ContractMapper">
+
+    <resultMap id="BaseResultMap" type="com.zzyl.vo.ContractVo">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="contract_no" jdbcType="VARCHAR" property="contractNo"/>
+        <result column="pdf_url" jdbcType="VARCHAR" property="pdfUrl"/>
+        <result column="member_phone" jdbcType="VARCHAR" property="memberPhone"/>
+        <result column="elder_name" jdbcType="VARCHAR" property="elderName"/>
+        <result column="member_name" jdbcType="VARCHAR" property="memberName"/>
+        <result column="elder_id" jdbcType="BIGINT" property="elderId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="status" jdbcType="TINYINT" property="status"/>
+        <result column="sort" jdbcType="INTEGER" property="sort"/>
+        <result column="level_desc" jdbcType="VARCHAR" property="levelDesc"/>
+        <result column="create_by" jdbcType="VARCHAR" property="createBy"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result column="update_by" jdbcType="VARCHAR" property="updateBy"/>
+        <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="creator" property="creator"/>
+        <result column="check_in_no" jdbcType="VARCHAR" property="checkInNo"/>
+        <result column="sign_date" property="signDate"/>
+        <result column="release_submitter" jdbcType="VARCHAR" property="releaseSubmitter"/>
+        <result column="release_date" property="releaseDate"/>
+        <result column="release_pdf_url" jdbcType="VARCHAR" property="releasePdfUrl"/>
+
+        <collection property="elderVo" ofType="com.zzyl.vo.ElderVo">
+            <id column="id" jdbcType="BIGINT" property="id"/>
+            <result column="ename" jdbcType="VARCHAR" property="name"/>
+            <result column="image" jdbcType="VARCHAR" property="image"/>
+            <result column="id_card_no" jdbcType="VARCHAR" property="idCardNo"/>
+            <result column="status" jdbcType="INTEGER" property="status"/>
+            <result property="createTime" column="create_time"/>
+            <result property="updateTime" column="update_time"/>
+            <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+            <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+            <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        </collection>
+        <collection property="roomVo" ofType="com.zzyl.vo.RoomVo">
+            <id property="id" column="id"/>
+            <result property="code" column="code"/>
+            <result property="sort" column="sort"/>
+            <result property="sort" column="sort"/>
+            <result property="floorId" column="floor_id"/>
+            <result column="create_by" property="createBy"/>
+            <result column="update_by" property="updateBy"/>
+            <result column="remark" property="remark"/>
+            <result column="create_time" property="createTime"/>
+            <result column="update_time" property="updateTime"/>
+        </collection>
+    </resultMap>
+
+
+    <select id="pageQuery" resultMap="BaseResultMap">
+        select c.*, e.name as ename, e.id_card_no as id_card_no, r.*, s.real_name as creator,
+        e.image as image
+        from contract c
+        left join elder e on c.elder_id = e.id
+        left join bed bed on bed.id = e.bed_id
+        left join room r on r.id = bed.room_id
+        LEFT JOIN sys_user s ON c.create_by = s.id
+        left join room_type t on t.name = r.type_name
+        <where>
+            <if test="dto.contractNo != null and dto.contractNo != ''">
+                and c.contract_no = #{dto.contractNo}
+            </if>
+            <if test="dto.elderName != null and dto.elderName != ''">
+                and c.elder_name like concat('%',#{dto.elderName},'%')
+            </if>
+            <if test="dto.status != null">
+                and c.status = #{dto.status}
+            </if>
+            <if test="dto.startTime != null ">
+                and c.start_time &gt;= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null ">
+                and c.end_time &lt;= #{dto.endTime}
+            </if>
+            <if test="dto.phone != null and dto.phone != ''">
+                AND c.member_phone = #{dto.phone} or e.phone = #{dto.phone}
+            </if>
+        </where>
+        order by c.create_time desc
+    </select>
+</mapper>
