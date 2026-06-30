@@ -19,9 +19,9 @@ public class AliyunOssUtil {
      */
     @SneakyThrows//抑制异常，抓方法的异常
     public static String uploadFile(InputStream inputStream, String fileName) {
-        // 从环境变量获取访问凭证
-        String accessKeyId = "your-access-key-id";
-        String accessKeySecret = "your-access-key-secret";
+        // 从环境变量或配置文件获取访问凭证
+        String accessKeyId = System.getenv().getOrDefault("OSS_ACCESS_KEY_ID", "your-access-key-id");
+        String accessKeySecret = System.getenv().getOrDefault("OSS_ACCESS_KEY_SECRET", "your-access-key-secret");
         String bucketName = "zzyl20260421";
         String region = "cn-beijing";
         String endpoint = "oss-cn-beijing.aliyuncs.com";
